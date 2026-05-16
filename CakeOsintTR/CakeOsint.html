@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CakeOsint</title>
+  <style>
+    :root {
+      --bg: #070a1f;
+      --ink: #f8fbff;
+      --muted: #aebaf7;
+      --line: rgba(159, 175, 255, .22);
+      --card: rgba(16, 26, 70, .84);
+      --accent: #7c3aed;
+      --accent-2: #38bdf8;
+      --accent-3: #ec4899;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(124, 58, 237, .45), transparent 28%),
+        radial-gradient(circle at 82% 8%, rgba(56, 189, 248, .33), transparent 26%),
+        linear-gradient(145deg, #050816 0%, #0b1237 48%, #151047 100%);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      position: relative;
+      overflow: hidden;
+      min-height: 390px;
+      padding: 82px 24px 42px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(15, 23, 64, .96), rgba(40, 19, 90, .88));
+      perspective: 980px;
+      perspective-origin: 50% 42%;
+    }
+    .wrap { width: min(1160px, calc(100% - 32px)); margin: 0 auto; }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      min-height: 240px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(56px, 11vw, 138px);
+      line-height: .9;
+      letter-spacing: 0;
+      text-shadow: 0 0 36px rgba(56, 189, 248, .34), 0 0 68px rgba(124, 58, 237, .3);
+    }
+    .subtitle { margin: 6px 0 0; color: var(--muted); }
+    .small { font-size: 13px; }
+    .stat {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      min-width: 150px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 18px;
+      text-align: right;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .28);
+    }
+    .stat strong { display: block; font-size: 28px; }
+    .cube {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      top: 112px;
+      transform-style: preserve-3d;
+      transform-origin: 50% 50%;
+      animation: spinCube 3.4s linear infinite;
+      opacity: .9;
+      z-index: 1;
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, .32));
+    }
+    .cube.left { left: clamp(18px, 8vw, 150px); }
+    .cube.right { right: clamp(18px, 8vw, 150px); animation-direction: reverse; }
+    .cube span {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(255,255,255,.35);
+      backface-visibility: visible;
+      background: linear-gradient(135deg, rgba(56,189,248,.84), rgba(124,58,237,.62), rgba(236,72,153,.68));
+      box-shadow: inset 0 0 26px rgba(255,255,255,.18), inset 0 -30px 34px rgba(0,0,0,.2), 0 0 42px rgba(124,58,237,.32);
+    }
+    .cube span:nth-child(2n) {
+      background: linear-gradient(135deg, rgba(236,72,153,.55), rgba(56,189,248,.52), rgba(99,102,241,.48));
+    }
+    .cube span:nth-child(3n) {
+      background: linear-gradient(135deg, rgba(34,211,238,.58), rgba(168,85,247,.5), rgba(14,165,233,.44));
+    }
+    .cube span:nth-child(1) { transform: rotateY(0deg) translateZ(56px); }
+    .cube span:nth-child(2) { transform: rotateY(90deg) translateZ(56px); }
+    .cube span:nth-child(3) { transform: rotateY(180deg) translateZ(56px); }
+    .cube span:nth-child(4) { transform: rotateY(270deg) translateZ(56px); }
+    .cube span:nth-child(5) { transform: rotateX(90deg) translateZ(56px); }
+    .cube span:nth-child(6) { transform: rotateX(-90deg) translateZ(56px); }
+    @keyframes spinCube {
+      from { transform: rotateX(-28deg) rotateY(0deg) rotateZ(7deg); }
+      to { transform: rotateX(-28deg) rotateY(360deg) rotateZ(7deg); }
+    }
+    main { padding: 30px 0 48px; }
+    .result-section {
+      margin-bottom: 18px;
+      background: rgba(8, 13, 38, .52);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 18px 70px rgba(0, 0, 0, .24);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      cursor: pointer;
+      list-style: none;
+      background: linear-gradient(90deg, rgba(56,189,248,.14), rgba(124,58,237,.16));
+    }
+    .section-head::-webkit-details-marker { display: none; }
+    .section-head::before {
+      content: '+';
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.1);
+      color: var(--accent-2);
+      font-weight: 900;
+    }
+    details[open] > .section-head::before {
+      content: '-';
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .section-head span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 14px 44px rgba(0,0,0,.22);
+      backdrop-filter: blur(10px);
+    }
+    .card-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .eyebrow {
+      margin: 0 0 2px;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    h2 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+    .open-link {
+      flex: 0 0 auto;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      text-decoration: none;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; min-height: 4px; }
+    .tags span {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(56,189,248,.12);
+      color: #c7e9ff;
+      font-size: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td {
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+    th { width: 34%; color: var(--muted); padding-right: 12px; font-weight: 700; }
+    td a {
+      color: #dbeafe;
+      display: inline-block;
+      margin: 2px 6px 2px 0;
+      padding: 2px 7px;
+      border: 1px solid rgba(147,197,253,.24);
+      border-radius: 10px;
+      background: rgba(59,130,246,.12);
+      text-decoration: none;
+    }
+    .profile-card details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .profile-card summary { cursor: pointer; color: var(--accent-2); font-weight: 700; font-size: 13px; }
+    pre {
+      max-height: 360px;
+      overflow: auto;
+      background: #050816;
+      color: #e6edff;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    footer { color: var(--muted); font-size: 13px; padding: 0 0 28px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="cube left"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="cube right"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="wrap brand">
+      <div>
+        <h1>CakeOsint</h1>
+        <p class="subtitle">Moduler OSINT raporu: kullanici, gorsel, iletisim, network ve harici araclar.</p>
+      </div>
+      <div class="stat"><span>Kart</span><strong>4</strong></div>
+    </div>
+  </header>
+  <main class="wrap">
+            <details class="result-section">
+              <summary class="section-head">
+                <h2>Tracker</h2>
+                <span>1 sonuc</span>
+              </summary>
+              <div class="grid">
+            <article class="profile-card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">Tracker</p>
+                  <h2>cakegriphi123</h2>
+                  <p class="subtitle small">Platformlar arasi pasif korelasyon</p>
+                </div>
+                
+              </div>
+              <div class="tags"><span>TRACKER</span><span>CORRELATION</span></div>
+              <table><tr><th>Kullanici varyanti</th><td>cakegriphi123</td></tr>
+<tr><th>Bulunan platform sayisi</th><td>2</td></tr>
+<tr><th>Kategori dagilimi</th><td>Diger Platformlar: 1; Sosyal Medya: 1</td></tr>
+<tr><th>Oyun platformlari</th><td>Bulunmadi</td></tr>
+<tr><th>Sosyal platformlar</th><td>Kick</td></tr>
+<tr><th>Baglanti ipuclari</th><td>Platformlardan ortak ID/link verisi cikmadi; eslesme ayni kullanici adi gorunumune dayaniyor.</td></tr>
+<tr><th>Profil URL&#x27;leri</th><td><a class="inline-link" href="https://www.fiverr.com/cakegriphi123" target="_blank" rel="noreferrer">https://www.fiverr.com/cakegriphi123</a>; <a class="inline-link" href="https://kick.com/cakegriphi123" target="_blank" rel="noreferrer">https://kick.com/cakegriphi123</a></td></tr></table>
+              
+            </article>
+            </div>
+            </details>
+            
+            <details class="result-section">
+              <summary class="section-head">
+                <h2>Sosyal Medya</h2>
+                <span>1 sonuc</span>
+              </summary>
+              <div class="grid">
+            <article class="profile-card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">Sosyal Medya</p>
+                  <h2>cakegriphi123</h2>
+                  <p class="subtitle small">Kick</p>
+                </div>
+                <a class="open-link" href="https://kick.com/cakegriphi123" target="_blank" rel="noreferrer">Ac</a>
+              </div>
+              <div class="tags"><span>streaming</span></div>
+              <table><tr><th>Aranan kullanici</th><td>cakegriphi123</td></tr>
+<tr><th>Platform</th><td>Kick</td></tr>
+<tr><th>Profil URL</th><td><a class="inline-link" href="https://kick.com/cakegriphi123" target="_blank" rel="noreferrer">https://kick.com/cakegriphi123</a></td></tr>
+<tr><th>Etiketler</th><td>streaming</td></tr>
+<tr><th>Kaynak</th><td>Canli ara kayit</td></tr></table>
+              <details><summary>Tum ham veriyi goster</summary><pre>{
+  &quot;username&quot;: &quot;cakegriphi123&quot;,
+  &quot;site_name&quot;: &quot;Kick&quot;,
+  &quot;url_user&quot;: &quot;https://kick.com/cakegriphi123&quot;,
+  &quot;status&quot;: {
+    &quot;url&quot;: &quot;https://kick.com/cakegriphi123&quot;,
+    &quot;ids&quot;: {},
+    &quot;tags&quot;: [
+      &quot;streaming&quot;
+    ],
+    &quot;raw_status&quot;: &quot;Claimed&quot;
+  },
+  &quot;http_status&quot;: &quot;&quot;,
+  &quot;rank&quot;: &quot;&quot;,
+  &quot;collected_at&quot;: &quot;2026-05-17T00:29:42&quot;,
+  &quot;source&quot;: &quot;live&quot;
+}</pre></details>
+            </article>
+            </div>
+            </details>
+            
+            <details class="result-section">
+              <summary class="section-head">
+                <h2>Diger Platformlar</h2>
+                <span>1 sonuc</span>
+              </summary>
+              <div class="grid">
+            <article class="profile-card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">Diger Platformlar</p>
+                  <h2>cakegriphi123</h2>
+                  <p class="subtitle small">Fiverr</p>
+                </div>
+                <a class="open-link" href="https://www.fiverr.com/cakegriphi123" target="_blank" rel="noreferrer">Ac</a>
+              </div>
+              <div class="tags"><span>shopping</span></div>
+              <table><tr><th>Aranan kullanici</th><td>cakegriphi123</td></tr>
+<tr><th>Platform</th><td>Fiverr</td></tr>
+<tr><th>Profil URL</th><td><a class="inline-link" href="https://www.fiverr.com/cakegriphi123" target="_blank" rel="noreferrer">https://www.fiverr.com/cakegriphi123</a></td></tr>
+<tr><th>Etiketler</th><td>shopping</td></tr>
+<tr><th>Kaynak</th><td>Canli ara kayit</td></tr></table>
+              <details><summary>Tum ham veriyi goster</summary><pre>{
+  &quot;username&quot;: &quot;cakegriphi123&quot;,
+  &quot;site_name&quot;: &quot;Fiverr&quot;,
+  &quot;url_user&quot;: &quot;https://www.fiverr.com/cakegriphi123&quot;,
+  &quot;status&quot;: {
+    &quot;url&quot;: &quot;https://www.fiverr.com/cakegriphi123&quot;,
+    &quot;ids&quot;: {},
+    &quot;tags&quot;: [
+      &quot;shopping&quot;
+    ],
+    &quot;raw_status&quot;: &quot;Claimed&quot;
+  },
+  &quot;http_status&quot;: &quot;&quot;,
+  &quot;rank&quot;: &quot;&quot;,
+  &quot;collected_at&quot;: &quot;2026-05-17T00:29:38&quot;,
+  &quot;source&quot;: &quot;live&quot;
+}</pre></details>
+            </article>
+            </div>
+            </details>
+            
+            <details class="result-section">
+              <summary class="section-head">
+                <h2>Kullanici Adi</h2>
+                <span>1 sonuc</span>
+              </summary>
+              <div class="grid">
+            <article class="profile-card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">Kullanici Adi</p>
+                  <h2>Arama erken durduruldu</h2>
+                  <p class="subtitle small"></p>
+                </div>
+                
+              </div>
+              <div class="tags"><span>PARTIAL</span></div>
+              <table><tr><th>Durum</th><td>Bekleme sonlandirildi; o ana kadar kaydedilen veriler asagida gosteriliyor.</td></tr></table>
+              
+            </article>
+            </div>
+            </details>
+            </main>
+  <footer class="wrap">Olusturulma: 2026-05-17 00:29</footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.cakeos-data/
+.cakeos-uploads/
+.cakeos-web-data/
+reports/
+*.log
+*.tmp
